@@ -1578,9 +1578,8 @@ function seed(){const mesken=[],kisi=[];const same=(a,b)=>a&&b&&a.toLocaleLowerC
   if(m.sahip&&!mal){const[a,b]=nm(m.sahip);kisi.push({ad:a,soyad:b,daire:lab,tel:'',mail:'',oturan:false,malik:true})}});
  kisi.forEach((k,i)=>k.id=i+1);
  const butce=TUR.map((ad,i)=>({id:i+1,kod:BH[i][0],ad,b:BH[i][1],h:BH[i][2],kalemler:[{tur:'İşletme Projesi',tutar:BH[i][1]}]}));
- return{devG:0,devH:0,devB:0,aidat:900,butceYil:2026,smsBakiye:1450,butce,gelir:mkG(mesken),gider:mkH(),kisi,mesken,duy:[],ariza:[],kurul:[['Yönetici','Murat Dağcılar'],['Yönetici Yardımcısı','Hasan Güleç'],['Denetleme Kurulu Başkanı','Alihan Telatar'],['Denetleme Kurulu Üyesi','Engin Eksil'],['Denetleme Kurulu Üyesi','Erhan Demirci']]}}
-
-function normalizeState(raw){
+ return{devG:0,devH:0,devB:0,aidat:900,butceYil:2026,smsBakiye:1450,butce,gelir:mkG(mesken),gider:mkH(),kisi,mesken,duy:[],ariza:[],kurul:[{gorev:'Yönetici',ad:'Murat Dağcılar'},{gorev:'Yönetici Yardımcısı',ad:'Hasan Güleç'},{gorev:'Denetleme Kurulu Başkanı',ad:'Alihan Telatar'},{gorev:'Denetleme Kurulu Üyesi',ad:'Engin Eksil'},{gorev:'Denetleme Kurulu Üyesi',ad:'Erhan Demirci'}]}}
+  function normalizeState(raw){
  const base=seed();
  const d=raw&&typeof raw==='object'?raw:{};
  const S={...base,...d};
@@ -1594,6 +1593,7 @@ function normalizeState(raw){
  if(!Array.isArray(S.duy))S.duy=base.duy;
  if(!Array.isArray(S.ariza))S.ariza=base.ariza;
  if(!Array.isArray(S.kurul))S.kurul=base.kurul;
+ else S.kurul=S.kurul.map(k=>Array.isArray(k)?{gorev:k[0]||'',ad:k[1]||''}:k);
  return S;
 }
 
@@ -2168,7 +2168,7 @@ duyuru:()=>{const R=S.kisi.filter(k=>k.tel&&(alici==='tum'||(alici==='o'?k.otura
 gecmis:()=>`<section class="card"><h2>Gönderilen Duyuru Geçmişi</h2>${exportBar('gecmis')}${S.duy.slice().sort((a,b)=>b.id-a.id).map(a=>`<div class="item"><div class="t" style="white-space:pre-wrap"><small>${D(a.d)}</small>${E(a.m)}</div><a class="btn wa sm" target="_blank" rel="noopener" href="${wa(a.m)}">Tekrar Gönder</a><button class="btn del sm" data-a="dsil" data-v="${a.id}">Sil</button></div>`).join('')||'<p class="muted" style="margin:0">Henüz duyuru yok.</p>'}</section>`,
 ariza:()=>`<section class="card"><h2>Yeni Arıza / Talep</h2>${exportBar('ariza')}<label for="r1" style="margin-top:0">Daire</label><select id="r1">${mopt()}</select><label for="r2">Konu</label><input id="r2"><label for="r3">Açıklama</label><textarea id="r3"></textarea><div class="row"><button class="btn" data-a="rekle">Kaydet</button></div></section>
  <section class="card"><h2>Arıza ve Talepler</h2>${S.ariza.slice().sort((a,b)=>b.id-a.id).map(t=>{const m=mid(t.mid),c={Beklemede:'wait',İnceleniyor:'bad',Çözüldü:'ok'}[t.s];return`<div class="item"><div class="t"><b>${E(t.k)}</b> <span class="badge ${c}">${t.s}</span><small>${E(t.daire)} · ${D(t.d)}</small>${E(t.a)}</div><select data-a="durum" data-v="${t.id}" style="width:auto" aria-label="Durum">${opt(['Beklemede','İnceleniyor','Çözüldü'],t.s)}</select>${t.s==='Çözüldü'&&m?.tel?`<a class="btn wa sm" target="_blank" rel="noopener" href="${waK(m.tel,`Merhaba, “${t.k}” talebiniz çözülmüştür. İyi günler dileriz. 🙏`)}">WhatsApp’ta Bildir</a>`:''}<button class="btn del sm" data-a="rsil" data-v="${t.id}">Sil</button></div>`}).join('')||'<p class="muted" style="margin:0">Kayıt yok.</p>'}</section>`,
-yonetim:()=>`<section class="card"><h2>Yönetim ve Kurul Bilgileri</h2>${exportBar('yonetim')}${S.kurul.map(k=>`<div class="item"><div class="t"><small>${k[0]}</small><b>${E(k[1])}</b></div></div>`).join('')}</section>
+yonetim:()=>`<section class="card"><h2>Yönetim ve Kurul Bilgileri</h2>${exportBar('yonetim')}${S.kurul.map(k=>`<div class="item"><div class="t"><small>${E(k.gorev)}</small><b>${E(k.ad)}</b></div></div>`).join('')}</section>
  <section class="card"><h2>Standart Aylık Aidat</h2><div class="row" style="margin-top:0"><input id="aid" type="number" step="0.01" value="${S.aidat}" style="max-width:190px" aria-label="Aidat"><button class="btn" data-a="aidat">Kaydet</button></div></section>`};
 const page=()=>{const h=location.hash.slice(1);return P[h]?h:'genel'};
 const pageTitle=cur=>({genel:'Ana Sayfa',gelirler:'Gelirler',giderler:'Giderler',isletme:'İşletme Defteri',borc:'Daire Borçlandırma',bilanco:'Üye Bilançoları',butce:'Bütçe İşlemleri',kisiler:'Kişi Rehberi',meskenler:'Mesken Tanımlama',sms:'Toplu SMS İşlemleri',duyuru:'Toplu Duyuru & WhatsApp',gecmis:'Duyuru Geçmişi',ariza:'Arıza & Talep Takibi',yonetim:'Yönetim & Kurul'})[cur]||'Ana Sayfa';
