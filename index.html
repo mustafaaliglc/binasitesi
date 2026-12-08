@@ -255,13 +255,6 @@ body.siyah-tema .btn.del{border-color:#7f1d1d;color:#fb7185}
   text-underline-offset:3px;
 }
 .auth-link-btn:hover{filter:brightness(.9)}
-.auth-note{
-  margin-top:14px;
-  padding-top:12px;
-  border-top:1px solid var(--line);
-  font-size:.79rem;
-  color:var(--mut);
-}
 .auth-alert{
   margin-top:10px;
   padding:8px 11px;
@@ -1590,7 +1583,7 @@ function seed(){const mesken=[],kisi=[];const same=(a,b)=>a&&b&&a.toLocaleLowerC
  kisi.forEach((k,i)=>k.id=i+1);
  const butce=TUR.map((ad,i)=>({id:i+1,kod:BH[i][0],ad,b:BH[i][1],h:BH[i][2],kalemler:[{tur:'İşletme Projesi',tutar:BH[i][1]}]}));
  return{devG:0,devH:0,devB:0,aidat:900,butceYil:2026,smsBakiye:1450,butce,gelir:mkG(mesken),gider:mkH(),kisi,mesken,duy:[],ariza:[],kurul:[{gorev:'Yönetici',ad:'Murat Dağcılar'},{gorev:'Yönetici Yardımcısı',ad:'Hasan Güleç'},{gorev:'Denetleme Kurulu Başkanı',ad:'Alihan Telatar'},{gorev:'Denetleme Kurulu Üyesi',ad:'Engin Eksil'},{gorev:'Denetleme Kurulu Üyesi',ad:'Erhan Demirci'}]}}
-                                   function normalizeState(raw){
+  function normalizeState(raw){
  const base=seed();
  const d=raw&&typeof raw==='object'?raw:{};
  const S={...base,...d};
@@ -1603,7 +1596,7 @@ function seed(){const mesken=[],kisi=[];const same=(a,b)=>a&&b&&a.toLocaleLowerC
  if(!Array.isArray(S.mesken))S.mesken=base.mesken;
  if(!Array.isArray(S.duy))S.duy=base.duy;
  if(!Array.isArray(S.ariza))S.ariza=base.ariza;
- if(!Array.isArray(S.kurul))S.kurul=base.kurul;
+ if(!Array.isArray(S.kurul))S.kurul=S.kurul;
  else S.kurul=S.kurul.map(k=>Array.isArray(k)?{gorev:k[0]||'',ad:k[1]||''}:k);
  return S;
 }
@@ -1873,9 +1866,8 @@ function renderAuthScreen(temaEtiket){
   <div class="auth-orb a"></div>
   <div class="auth-orb b"></div>
   <div class="auth-card">
-   <div class="auth-org">Emekkent Sitesi · C Blok · Rize · Firebase Auth &amp; Firestore</div>
+   <div class="auth-org">Emekkent Sitesi · C Blok</div>
    <h1>Yönetim Paneli</h1>
-   <p class="muted" style="margin:4px 0 0;font-size:.85rem">Firebase hesabınızla güvenli oturum açın.</p>
 
    <div class="auth-tabs" role="tablist">
     <button type="button" class="auth-tab ${authMode==='login'?'active':''}" data-a="auth_tab" data-v="login">Giriş Yap</button>
@@ -1895,16 +1887,12 @@ function renderAuthScreen(temaEtiket){
     </div>
 
     <div class="auth-subrow">
-     <span class="muted">Firebase E-posta / Şifre</span>
+     <span></span>
      <button type="button" class="auth-link-btn" data-a="auth_tab" data-v="forgot">Şifremi unuttum</button>
     </div>
 
     <div class="row" style="margin-top:14px">
      <button type="button" class="btn" style="flex:1" data-a="giris" ${authBusy?'disabled':''}>${authBusy?'Giriş yapılıyor…':'Giriş Yap'}</button>
-    </div>
-
-    <div class="auth-note">
-     Proje: <b>emekkentsitesi-bf0e5</b> · Veriler Firestore (<code>siteler/emekkent_c_blok</code>) ile eşitlenir.
     </div>
    </div>`:''}
 
@@ -1932,7 +1920,7 @@ function renderAuthScreen(temaEtiket){
    </div>`:''}
 
    ${authMode==='forgot'?`<div class="auth-panel" key="forgot">
-    <p class="muted" style="margin:6px 0 10px;font-size:.83rem">Firebase hesabınıza kayıtlı e-posta adresine şifre sıfırlama bağlantısı gönderilir.</p>
+    <p class="muted" style="margin:6px 0 10px;font-size:.83rem">Kayıtlı e-posta adresinize şifre sıfırlama bağlantısı gönderilir.</p>
     <label for="f_email" style="margin-top:4px">E-posta</label>
     <input id="f_email" data-af="fpEmail" type="email" placeholder="ornek@emekkent.com" value="${E(formDraft.fpEmail)}">
 
