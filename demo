@@ -613,6 +613,17 @@ body.siyah-tema .cikis-link{color:#fb7185;background:rgba(251,113,133,.12)}
   .site-header .menu-btn{display:none}
   .scrim{display:none!important}
 }
+@media (max-width:768px){
+  .pm{padding:8px 12px 36px}
+  .card,.stat,.blk{padding:14px;border-radius:13px}
+  .site-header{padding:9px 12px}
+  .hosgeldiniz-metni{font-size:.84rem}
+  .header-sayfa-adi{font-size:.74rem;padding:2px 7px}
+  .grid,.sum,.two,.b-kpis{grid-template-columns:1fr}
+  .wide{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .btn.sm{padding:7px 10px;font-size:.8rem}
+  .auth-card{padding:20px 16px}
+}
 @media print{
   .side,.site-header,.scrim,.toast,.no-print,.modal-backdrop{display:none!important}
   .mainc{margin-left:0!important}
@@ -706,7 +717,7 @@ const $=s=>document.querySelector(s),val=s=>$(s)?.value.trim()||'',nid=a=>Math.m
 let siyahTema=localStorage.getItem('emekkent_tema')==='siyah';
 if(siyahTema)document.body.classList.add('siyah-tema');
 
-let auth=false,authBusy=false,demoMode=false,activeUser=null,authMode='login',showPw=false,resetSent=false,authMsg='',authErr=false;
+let auth=false,authBusy=false,activeUser=null,authMode='login',showPw=false,resetSent=false,authMsg='',authErr=false;
 let formDraft={email:'',pw:'',regAd:'',regEmail:'',regPw:'',regRol:'Yönetici Yardımcısı',fpEmail:''};
 let unsubFirestore=null,isRemoteSync=false;
 
@@ -1579,7 +1590,7 @@ function seed(){const mesken=[],kisi=[];const same=(a,b)=>a&&b&&a.toLocaleLowerC
  kisi.forEach((k,i)=>k.id=i+1);
  const butce=TUR.map((ad,i)=>({id:i+1,kod:BH[i][0],ad,b:BH[i][1],h:BH[i][2],kalemler:[{tur:'İşletme Projesi',tutar:BH[i][1]}]}));
  return{devG:0,devH:0,devB:0,aidat:900,butceYil:2026,smsBakiye:1450,butce,gelir:mkG(mesken),gider:mkH(),kisi,mesken,duy:[],ariza:[],kurul:[{gorev:'Yönetici',ad:'Murat Dağcılar'},{gorev:'Yönetici Yardımcısı',ad:'Hasan Güleç'},{gorev:'Denetleme Kurulu Başkanı',ad:'Alihan Telatar'},{gorev:'Denetleme Kurulu Üyesi',ad:'Engin Eksil'},{gorev:'Denetleme Kurulu Üyesi',ad:'Erhan Demirci'}]}}
-  function normalizeState(raw){
+                                   function normalizeState(raw){
  const base=seed();
  const d=raw&&typeof raw==='object'?raw:{};
  const S={...base,...d};
@@ -1601,7 +1612,7 @@ let S;
 try{S=normalizeState(JSON.parse(localStorage.getItem(K)))}catch(e){S=seed()}
 
 async function syncToFirestore(stateObj){
- if(isRemoteSync||demoMode||!authService.currentUser)return;
+ if(isRemoteSync||!authService.currentUser)return;
  try{
   await setDoc(siteDocRef,{
    ...stateObj,
@@ -1621,7 +1632,7 @@ const save=()=>{
 
 async function initFirestoreForUser(){
  if(unsubFirestore){unsubFirestore();unsubFirestore=null;}
- if(demoMode||!authService.currentUser)return;
+ if(!authService.currentUser)return;
  try{
   const snap=await getDoc(siteDocRef);
   if(!snap.exists()){
@@ -1890,7 +1901,6 @@ function renderAuthScreen(temaEtiket){
 
     <div class="row" style="margin-top:14px">
      <button type="button" class="btn" style="flex:1" data-a="giris" ${authBusy?'disabled':''}>${authBusy?'Giriş yapılıyor…':'Giriş Yap'}</button>
-     <button type="button" class="btn alt" data-a="demo" ${authBusy?'disabled':''}>Demo Giriş</button>
     </div>
 
     <div class="auth-note">
@@ -2219,17 +2229,14 @@ function render(){
 
 onAuthStateChanged(authService,async u=>{
  if(u){
-  demoMode=false;
   auth=true;
   activeUser=u;
   render();
   await initFirestoreForUser();
  }else{
   if(unsubFirestore){unsubFirestore();unsubFirestore=null;}
-  if(!demoMode){
-   auth=false;
-   activeUser=null;
-  }
+  auth=false;
+  activeUser=null;
   render();
  }
 });
@@ -2250,16 +2257,12 @@ document.addEventListener('click',async e=>{
   authBusy=true;authMsg='';authErr=false;render();
   try{
    const cred=await signInWithEmailAndPassword(authService,em,pw);
-   demoMode=false;auth=true;activeUser=cred.user;authBusy=false;
+   auth=true;activeUser=cred.user;authBusy=false;
    render();toast('Hoş geldiniz, '+(cred.user.displayName||cred.user.email));
   }catch(err){
    authBusy=false;authMsg=trAuthError(err);authErr=true;render();
   }
   return;
- }
- if(a==='demo'){
-  demoMode=true;auth=true;activeUser={displayName:'Hasan Güleç (Demo)',email:'demo@emekkent.com'};
-  authMsg='';authErr=false;render();toast('Demo giriş yapıldı (yerel mod).');return;
  }
  if(a==='kayit_ol'){
   const ad=(formDraft.regAd||val('#r_ad')).trim();
@@ -2271,7 +2274,7 @@ document.addEventListener('click',async e=>{
   try{
    const cred=await createUserWithEmailAndPassword(authService,em,pw);
    await updateProfile(cred.user,{displayName:ad});
-   demoMode=false;auth=true;activeUser=cred.user;authBusy=false;
+   auth=true;activeUser=cred.user;authBusy=false;
    formDraft={email:em,pw:'',regAd:'',regEmail:'',regPw:'',regRol:'Yönetici Yardımcısı',fpEmail:''};
    render();toast('Hesabınız oluşturuldu, hoş geldiniz!');
   }catch(err){
@@ -2296,7 +2299,7 @@ document.addEventListener('click',async e=>{
  if(a==='cikis'){
   e.preventDefault();
   if(unsubFirestore){unsubFirestore();unsubFirestore=null;}
-  demoMode=false;navOpen=false;
+  navOpen=false;
   try{await signOut(authService)}catch(_){}
   auth=false;activeUser=null;render();toast('Çıkış yapıldı.');return;
  }
