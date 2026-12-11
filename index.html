@@ -433,7 +433,7 @@ body.siyah-tema .b-kod{color:#93c5fd;background:rgba(37,99,235,.18);border-color
   justify-content:space-between;
   gap:10px;
   flex-wrap:wrap;
-  margin-top:14px;
+  margin-top:4px;
 }
 .durum-banner-sol{display:flex;align-items:center;gap:10px;font-weight:600;font-size:1.05rem}
 .durum-banner-sag{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -691,6 +691,13 @@ details.d[open] summary::after{content:'−'}
 }
 body.siyah-tema .header-sayfa-adi{color:#93c5fd;background:rgba(37,99,235,.18);border-color:#1e40af}
 .header-sag{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.header-yil-sec{
+  width:auto;
+  padding:5px 9px;
+  font-size:.8rem;
+  font-weight:600;
+  border-radius:7px;
+}
 .tema-btn{
   padding:6px 11px;border:1px solid var(--line);border-radius:7px;
   background:var(--card);color:var(--ink);font-size:.8rem;font-weight:600;cursor:pointer;
@@ -811,7 +818,7 @@ const authService = getAuth(app);
 const db = getFirestore(app);
 const siteDocRef = doc(db, "siteler", "emekkent_c_blok");
 
-const K='emekkent_c_v6',today=()=>new Date().toISOString().slice(0,10);
+const K='emekkent_c_v7',today=()=>new Date().toISOString().slice(0,10);
 const C=n=>Number(n||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₺';
 const TL=n=>Number(n||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL';
 const N=n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1655,71 +1662,71 @@ const HR=`03.12|5|200|
 const mkG=ms=>GR.split('\n').map((l,i)=>{const p=l.split('|'),k=/k$/.test(p[1]),no=parseInt(p[1]),m=ms.find(x=>x.no===no&&((String(x.kat)==='0')===k))||ms[0],[dd,mm]=p[0].split('.');
  return{id:i+1,mid:m.id,kisi:'C BLOK / '+m.no+(String(m.kat)==='0'?' (Kat 0)':'')+' · '+m.oturan,d:'2026-'+mm+'-'+dd,tur:{A:'Aidat Ödemesi',K:'İşyeri Kirası',E:'Ek Ödeme'}[p[2]],t:+p[3],a:'C BLOK / '+no+' ('+(p[4]||m.oturan)+') /'+(p[5]?' '+p[5]:'')}});
 const mkH=()=>HR.split('\n').map((l,i)=>{const p=l.split('|'),[dd,mm]=p[0].split('.');return{id:i+1,d:'2026-'+mm+'-'+dd,tur:TUR[+p[1]],t:+p[2],a:p[3]||''}});
-const RAW=`0|1|FATİH BAŞ||05374122251||48000|45000
-0|2|Selami Erdoğan||05365448766||45600|41600
-1|1|Halil İbrahim Terzi|=|05437293784||21150|21150
-1|2|Hakan Başkan|=|05400105300||21800|20900
-1|3|Ali Rıza BÜYÜK||05459502511||21800|21800
-1|4|Emirhan Kavcı||05302599753||21800|19100
-1|5|Selçuk Bakırcı|=|05366795354||21800|13000
-2|6|Metin YILMAZ||05321775253||27650|25850
-2|7|Adem Buyurucu|=|05438539153||21800|20000
-2|8|Ahmet Morgil||05355447680||21800|21800
-2|9|Mehmet Sak||05354011998||21800|20900
-2|10|Mehmet Ali Oral||05325944643||21800|20900
-3|11|Nejdat Taylan||05327882958||21800|20900
-3|12|Hasan Saruhan||05338165540||21800|20900
-3|13|Hüseyin ERDEM||05311015524||21800|18200
-3|14|Muhammet Ali ALKAYIN||05327822848||21800|20900
-3|15|Zafer Karabal||05342189595||21150|21800
-4|16|Mecbure Söyler||05438541062||21800|20000
-4|17|Başar Akarsu|=|05549208488||21800|20900
-4|18|Alican Kızılkan||05068334353||21800|20900
-4|19|Pınar BİLİR||05462511313||21800|20900
-4|20|Önder TOSUN|MURAT BAYRAK|05338138662||21800|22700
-5|21|Sebahat Kan||05375863645||21800|19100
-5|22|Fatma ARSLAN|Ayhan Çelik|05382319517||21800|20900
-5|23|Adnan Kaya||05385940373||21800|21800
-5|24|Hacer Yılmaz||05382397289||21800|19100
-5|25|Şevki Oruç||05325758424|sevki.oruc@hotmail.com|21800|21150
-6|26|Alihan Telatar||05326126076||21800|16450
-6|27|Hasan Sancaktutan||05365097466||21800|20000
-6|28|Subet Ugar||05433660201||21800|20000
-6|29|İdris Buyurucu||05365684944||21800|20900
-6|30|Muhsin KILIÇ|=|05365579339||21800|20900
-7|31|Sevinç BAŞ|Yaşar Temizel|05438242300||21800|19100
-7|32|Erhan Demirci|=|05446771119|erhan.demirci@hotmail.com|21800|21800
+const RAW=`1|1|Halil İbrahim Terzi|=|05437293784||21150.00|21150.00
+1|1|FATİH BAŞ||05374122251||48000.00|45000.00
+1|2|Hakan Başkan|=|05400105300||21800.00|20900.00
+1|2|Selami Erdoğan||05365448766||45600.00|41600.00
+1|3|Ali Rıza BÜYÜK||05459502511||21800.00|21800.00
+1|4|Emirhan Kavcı||05302599753||21800.00|19100.00
+1|5|Selçuk Bakırcı|=|05366795354||21800.00|13000.00
+2|6|Metin YILMAZ||05321775253||27650.00|25850.00
+2|7|Adem Buyurucu|=|05438539153||21800.00|20000.00
+2|8|Ahmet Morgil||05355447680||21800.00|21800.00
+2|9|Mehmet Sak||05354011998||21800.00|20900.00
+2|10|Mehmet Ali Oral||05325944643||21800.00|20900.00
+3|11|Nejdat Taylan||05327882958||21800.00|20900.00
+3|12|Hasan Saruhan||05338165540||21800.00|20900.00
+3|13|Hüseyin ERDEM||05311015524||21800.00|18200.00
+3|14|Muhammet Ali ALKAYIN||05327822848||21800.00|20900.00
+3|15|Zafer Karabal||05342189595||21150.00|21800.00
+4|16|Mecbure Söyler||05438541062||21800.00|20000.00
+4|17|Başar Akarsu|=|05549208488||21800.00|20900.00
+4|18|Alican Kızılkan||05068334353||21800.00|20900.00
+4|19|Pınar BİLİR||05462511313||21800.00|20900.00
+4|20|Önder TOSUN|MURAT BAYRAK|05338138662||21800.00|22700.00
+5|21|Sebahat Kan||05375863645||21800.00|19100.00
+5|22|Fatma ARSLAN|Ayhan Çelik|05382319517||21800.00|20900.00
+5|23|Adnan Kaya||05385940373||21800.00|21800.00
+5|24|Hacer Yılmaz||05382397289||21800.00|19100.00
+5|25|Şevki Oruç||05325758424|sevki.oruc@hotmail.com|21800.00|21150.00
+6|26|Alihan Telatar||05326126076||21800.00|16450.00
+6|27|Hasan Sancaktutan||05365097466||21800.00|20000.00
+6|28|Subet Ugar||05433660201||21800.00|20000.00
+6|29|İdris Buyurucu||05365684944||21800.00|20900.00
+6|30|Muhsin KILIÇ|=|05365579339||21800.00|20900.00
+7|31|Sevinç BAŞ|Yaşar Temizel|05438242300||21800.00|19100.00
+7|32|Erhan Demirci|=|05446771119|erhan.demirci@hotmail.com|21800.00|21800.00
 7|33|Murat Dağcılar||05366465646|emekkentsitesicblok@gmail.com|42045.58|42872.58
-7|34|Ercan Akın||05310345302||21800|20900
-7|35|Muammer Bakır||05332367896||21800|20900
-8|36|Duygu Aydın||05364590543||21800|20900
-8|37|Selami Erdoğan||05365448766||21800|20900
-8|38|Duygu Korkmaz||05331917279||21800|20900
-8|39|Mehmet Ali KADİR|=|05466284628||21800|20000
-8|40|Gülseren Torçuk||05464137676||21800|20000
-9|41|Engin Eksil||05445344453||21800|19100
-9|42|Erbil Vatanlar||05425277605||21800|22000
-9|43|Kasım Aslan||05326904174||21800|20000
-9|44|Emre Balcı|=|05312720353||21800|19100
-9|45|Ömür Özer||05432637234||21800|20900
-10|46|Besim Öztürk|=|05355483283||24600|19200
-10|47|Sabri Uzun||05396930410||15875|23000
-10|48|Yahya Uzun|=|05393549155||21800|20000
-10|49|Ramazan KÜÇÜKSARI||05364036953||21800|21800
-10|50|Cafer Baş||05423185353||21800|20900
-11|51|Yunus Erdoğan||05363252926|trabzonlum.h.e@hotmail.com|21800|21800
-11|52|Kasım Sönmez|=|05388743000||21800|20900
-11|53|Zekiye Bayraktar||05369646548||21800|21800
-11|54|Mükerrem Burnaz||05447174231||21800|20900
-11|55|Havva Şanal||05307605653||21800|20900
-12|56|Bahar Uzun||05337491463||21800|20900
-12|57|İklime KAYIŞ||05372097053||21800|20900
-12|58|Eyüp Kazdal|=|05389731259||21800|20000
-12|59|Yusuf Yıldırımçakar|Ömer BAKIR|05436477945||21800|20900
-12|60|Yunus Emre Mızrak||05306684814|yunusemremizrak053@gmail.com|21800|20900`;
+7|34|Ercan Akın||05310345302||21800.00|20900.00
+7|35|Muammer Bakır||05332367896||21800.00|20900.00
+8|36|Duygu Aydın||05364590543||21800.00|20900.00
+8|37|Selami Erdoğan||05365448766||21800.00|20900.00
+8|38|Duygu Korkmaz||05331917279||21800.00|20900.00
+8|39|Mehmet Ali KADİR|=|05466284628||21800.00|20000.00
+8|40|Gülseren Torçuk||05464137676||21800.00|20000.00
+9|41|Engin Eksil||05445344453||21800.00|19100.00
+9|42|Erbil Vatanlar||05425277605||21800.00|22000.00
+9|43|Kasım Aslan||05326904174||21800.00|20000.00
+9|44|Emre Balcı|=|05312720353||21800.00|19100.00
+9|45|Ömür Özer||05432637234||21800.00|20900.00
+10|46|Besim Öztürk|=|05355483283||24600.00|19200.00
+10|47|Sabri Uzun||05396930410||15875.00|23000.00
+10|48|Yahya Uzun|=|05393549155||21800.00|20000.00
+10|49|Ramazan KÜÇÜKSARI||05364036953||21800.00|21800.00
+10|50|Cafer Baş||05423185353||21800.00|20900.00
+11|51|Yunus Erdoğan||05363252926|trabzonlum.h.e@hotmail.com|21800.00|21800.00
+11|52|Kasım Sönmez|=|05388743000||21800.00|20900.00
+11|53|Zekiye Bayraktar||05369646548||21800.00|21800.00
+11|54|Mükerrem Burnaz||05447174231||21800.00|20900.00
+11|55|Havva Şanal||05307605653||21800.00|20900.00
+12|56|Bahar Uzun||05337491463||21800.00|20900.00
+12|57|İklime KAYIŞ||05372097053||21800.00|20900.00
+12|58|Eyüp Kazdal|=|05389731259||21800.00|20000.00
+12|59|Yusuf Yıldırımçakar|Ömer BAKIR|05436477945||21800.00|20900.00
+12|60|Yunus Emre Mızrak||05306684814|yunusemremizrak053@gmail.com|21800.00|20900.00`;
 function defaultKalemler(m,yil){
  const y=yil||2026;
- if(m.no===1&&String(m.kat)==='1'){
+ if(m.id===1){
   return[
    {id:1,tur:'Aidat Ödemesi',yil:y,ay:'Ocak',tutar:900},
    {id:2,tur:'Ek Ödeme',yil:y,ay:'Ocak',tutar:3750},
@@ -1887,12 +1894,12 @@ const GROUPS=[
     ['isletme','İşletme Defteri'],
     ['borc','Daire Borçlandırma'],
     ['bilanco','Üye Bilançoları'],
-    ['butce','Bütçe İşlemleri']
+    ['butce','Bütçe İşlemleri'],
+    ['dairedurum','Daire Durum']
   ]},
   {id:'rehber',title:'Mesken & Kişiler',items:[
     ['kisiler','Kişi Rehberi'],
-    ['meskenler','Mesken Tanımlama'],
-    ['dairedurum','Daire Durum']
+    ['meskenler','Mesken Tanımlama']
   ]},
   {id:'iletisim',title:'Duyuru & Talep',items:[
     ['duyuru','Toplu Duyuru & WhatsApp'],
@@ -2265,7 +2272,7 @@ function renderAuthScreen(temaEtiket){
 const P={
 genel:()=>{const tg=sg(),th=sh();
  return`${exportBar('genel')}<div class="sum"><div class="sc sg"><span>Toplam Gelir</span><b>${C(tg)}</b></div><div class="sc sr"><span>Toplam Gider</span><b>${C(th)}</b></div><div class="sc sb"><span>Net Bakiye</span><b>${C(tg-th)}</b></div></div>
- <section class="card"><h2>Hızlı Erişim</h2><p class="muted" style="margin-top:0">Gelir, gider, işletme defteri, üye bilançoları ve bütçe kayıtlarını yan menüdeki ilgili bölümlerden yönetebilirsiniz.</p><div class="row"><a class="btn okbtn" href="#gelirler">Gelirler</a><a class="btn" href="#giderler" style="background:#e11d48">Giderler</a><a class="btn alt" href="#isletme">İşletme Defteri</a><a class="btn alt" href="#borc">Daire Borçlandırma</a><a class="btn alt" href="#bilanco">Üye Bilançoları</a><a class="btn alt" href="#butce">Bütçe İşlemleri</a></div></section>`;
+ <section class="card"><h2>Hızlı Erişim</h2><p class="muted" style="margin-top:0">Gelir, gider, işletme defteri, üye bilançoları ve bütçe kayıtlarını yan menüdeki ilgili bölümlerden yönetebilirsiniz.</p><div class="row"><a class="btn okbtn" href="#gelirler">Gelirler</a><a class="btn" href="#giderler" style="background:#e11d48">Giderler</a><a class="btn alt" href="#isletme">İşletme Defteri</a><a class="btn alt" href="#borc">Daire Borçlandırma</a><a class="btn alt" href="#bilanco">Üye Bilançoları</a><a class="btn alt" href="#butce">Bütçe İşlemleri</a><a class="btn alt" href="#dairedurum">Daire Durum</a></div></section>`;
 },
 gelirler:()=>{const tg=sg(),th=sh();
  return`<div class="sum"><div class="sc sg"><span>Toplam Gelir</span><b>${C(tg)}</b></div><div class="sc sr"><span>Toplam Gider</span><b>${C(th)}</b></div><div class="sc sb"><span>Net Bakiye</span><b>${C(tg-th)}</b></div></div>${gelirlerSection()}`;
@@ -2385,7 +2392,6 @@ butce:()=>{
  const L=B.filter(x=>!q||(x.ad+' #'+(x.kod||x.id)).toLocaleLowerCase('tr').includes(q));
  const tb=B.reduce((a,x)=>a+Number(x.b||0),0),th=B.reduce((a,x)=>a+harc(x),0),tk=tb-th;
  const oran=tb>0?((th/tb)*100).toFixed(1):'0.0';
- const yilOpts=[2027,2026,2025,2024,2023,2022,2021,2020,2019,2018].map(y=>`<option value="${y}"${S.butceYil===y?' selected':''}>${y}</option>`).join('');
  return`<section class="card no-print">
   <div class="b-head">
    <div>
@@ -2393,14 +2399,12 @@ butce:()=>{
     <p class="muted" style="margin:3px 0 0">Emekkent Sitesi C Blok · ${L.length} bütçe kalemi listeleniyor</p>
    </div>
    <div class="row" style="margin-top:0">
-    <span style="font-size:.82rem;font-weight:600;color:var(--mut)">Bütçe Yılı:</span>
-    <select data-a="byil" style="width:auto;padding:6px 10px" aria-label="Bütçe Yılı">${yilOpts}</select>
     <button type="button" class="btn alt sm" data-a="excel" data-v="butce">Excel İndir</button>
     <button type="button" class="btn alt sm" data-a="pdf" data-v="butce">PDF Yazdır</button>
     <button type="button" class="btn sm" data-a="bmodal_yeni">+ Bütçe Kalemi Ekle</button>
    </div>
   </div>
-  ${S.butceYil>=2027?`<div class="auth-alert" style="margin-top:12px"><b>2027 Dönemi Aktif:</b> Bu yıl 2027'den sonra aktif kullanılacaktır; tüm kayıtlar 0.00 olarak başlatılmıştır. İstediğiniz zaman 2026 yılına geri dönebilirsiniz.</div>`:''}
+  ${S.butceYil>=2027?`<div class="auth-alert" style="margin-top:12px"><b>2027 Dönemi Aktif:</b> Bu yıl 2027'den sonra aktif kullanılacaktır; tüm kayıtlar 0.00 olarak başlatılmıştır. Üst menüden 2026 yılına geri dönebilirsiniz.</div>`:''}
   <div style="margin-top:12px">${srch('bQ','Kalem adı veya #kod ara…')}</div>
  </section>
  <section class="card">
@@ -2453,10 +2457,12 @@ dairedurum:()=>{
  const secili=S.mesken.find(m=>m.id==durumSeciliMid)||S.mesken[0];
  if(!secili)return'<section class="card"><p class="muted">Kayıtlı daire bulunamadı.</p></section>';
  durumSeciliMid=secili.id;
+ // Sadece seçili daireye ait ödemeleri getir; başka dairenin verisini göstermeme
  const kayitlar=S.gelir
-  .filter(g=>g.mid===secili.id||(g.kisi&&g.kisi.includes('C BLOK / '+secili.no+' ')))
+  .filter(g=>g.mid===secili.id)
   .sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id);
  const toplamTutar=kayitlar.reduce((a,x)=>a+Number(x.t||0),0);
+ const kalanBakiye=Math.round((Number(secili.borcEk||0)-Number(secili.odeme||0))*100)/100;
  const smsKayitlari=S.duy.filter(d=>d.m.includes('[Toplu SMS'));
  return`<section class="card">
   <div class="durum-banner no-print">
@@ -2474,7 +2480,7 @@ dairedurum:()=>{
   </div>
 
   <div class="row no-print" style="justify-content:space-between;margin-top:12px">
-   <span class="muted">Seçili Daire: <b>${E(dlb(secili))} · ${E(secili.oturan)}</b> · Kalan Bakiye: <b class="${secili.borcEk-secili.odeme>0?'neg':'pos'}">${N(secili.borcEk-secili.odeme)} TL</b></span>
+   <span class="muted">Seçili Daire: <b>${E(dlb(secili))} · ${E(secili.oturan)}</b> · Kalan Bakiye: <b class="${kalanBakiye>0?'neg':'pos'}">${N(kalanBakiye)} TL</b></span>
    <div class="row" style="margin-top:0">
     <button type="button" class="btn alt sm" data-a="excel" data-v="dairedurum">Excel İndir</button>
     <button type="button" class="btn alt sm" data-a="pdf" data-v="dairedurum">PDF Yazdır</button>
@@ -2502,7 +2508,7 @@ dairedurum:()=>{
        <button type="button" class="dek-btn print" data-a="dekont_yazdir" data-v="${g.id}" title="Dekont Yazdır" aria-label="Dekont Yazdır">🖨</button>
        <button type="button" class="dek-btn trash" data-a="gsil" data-v="${g.id}" title="Kaydı Sil" aria-label="Kaydı Sil">🗑</button>
       </td>
-     </tr>`).join('')||`<tr><td colspan="5" class="muted">Bu daireye ait ödeme kaydı bulunmuyor.</td></tr>`}
+     </tr>`).join('')||`<tr><td colspan="5" class="muted">${E(dlb(secili))} için kayıtlı ödeme bulunmuyor.</td></tr>`}
      <tr class="durum-toplam-row">
       <td colspan="3">Toplam</td>
       <td class="r">${N(toplamTutar)}</td>
@@ -2587,7 +2593,7 @@ ariza:()=>`<section class="card"><h2>Yeni Arıza / Talep</h2>${exportBar('ariza'
 yonetim:()=>`<section class="card"><h2>Yönetim ve Kurul Bilgileri</h2>${exportBar('yonetim')}${S.kurul.map(k=>`<div class="item"><div class="t"><small>${E(k.gorev)}</small><b>${E(k.ad)}</b></div></div>`).join('')}</section>
  <section class="card"><h2>Standart Aylık Aidat</h2><div class="row" style="margin-top:0"><input id="aid" type="number" step="0.01" value="${S.aidat}" style="max-width:190px" aria-label="Aidat"><button class="btn" data-a="aidat">Kaydet</button></div></section>`};
 const page=()=>{const h=location.hash.slice(1);return P[h]?h:'genel'};
-const pageTitle=cur=>({genel:'Ana Sayfa',gelirler:'Gelirler',giderler:'Giderler',isletme:'İşletme Defteri',borc:'Daire Borçlandırma',bilanco:'Üye Bilançoları',butce:'Bütçe İşlemleri',kisiler:'Kişi Rehberi',meskenler:'Mesken Tanımlama',dairedurum:'Daire Durum',sms:'Toplu SMS İşlemleri',duyuru:'Toplu Duyuru & WhatsApp',gecmis:'Duyuru Geçmişi',ariza:'Arıza & Talep Takibi',yonetim:'Yönetim & Kurul'})[cur]||'Ana Sayfa';
+const pageTitle=cur=>({genel:'Ana Sayfa',gelirler:'Gelirler',giderler:'Giderler',isletme:'İşletme Defteri',borc:'Daire Borçlandırma',bilanco:'Üye Bilançoları',butce:'Bütçe İşlemleri',dairedurum:'Daire Durum',kisiler:'Kişi Rehberi',meskenler:'Mesken Tanımlama',sms:'Toplu SMS İşlemleri',duyuru:'Toplu Duyuru & WhatsApp',gecmis:'Duyuru Geçmişi',ariza:'Arıza & Talep Takibi',yonetim:'Yönetim & Kurul'})[cur]||'Ana Sayfa';
 function renderSide(cur){
  return`<aside class="side" aria-label="Yan Menü">
   <div class="brand"><b>Emekkent — C Blok</b><small>Yönetim Paneli · ${S.butceYil}</small></div>
@@ -2609,6 +2615,7 @@ function render(){
  const cur=page();
  const karsilamaAd=activeUser?.displayName||activeUser?.email||'Yönetici';
  const yetkiRozet=canEdit()?'':' · Salt Okunur';
+ const yilOpts=[2027,2026].map(yy=>`<option value="${yy}"${Number(S.butceYil)===yy?' selected':''}>${yy}</option>`).join('');
  app.innerHTML=`<div class="${navOpen?'open':''}">
   <div class="scrim" data-a="menu"></div>
   ${renderSide(cur)}
@@ -2620,6 +2627,7 @@ function render(){
      <span class="header-sayfa-adi">${pageTitle(cur)}</span>
     </div>
     <div class="header-sag">
+     <select class="header-yil-sec" data-a="byil" aria-label="Dönem Yılı">${yilOpts}</select>
      <button type="button" class="tema-btn" data-a="excel" data-v="${cur}">Excel</button>
      <button type="button" class="tema-btn" data-a="pdf" data-v="${cur}">PDF</button>
      <button type="button" class="tema-btn" data-a="tema">${temaEtiket}</button>
@@ -2884,7 +2892,7 @@ document.addEventListener('change',e=>{const t=e.target,a=t.dataset.a,v=t.datase
   switchToYear(yeniYil);
   if(!save())return;
   render();
-  toast(yeniYil>=2027?(yeniYil+' yılına geçildi (0.00 başlangıç). 2027\'den sonra aktif kullanılacaktır.'):(yeniYil+' yılı verilerine geri dönüldü.'));
+  toast(yeniYil>=2027?(yeniYil+' yılına geçildi (0.00 başlangıç).'):(yeniYil+' yılı verilerine geri dönüldü.'));
   return;
  }
  if(a==='durum_daire_sec'){durumSeciliMid=+t.value;render();return}
