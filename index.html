@@ -187,32 +187,6 @@ body.siyah-tema .btn.del{border-color:#7f1d1d;color:#fb7185}
   color:var(--mut);
   margin-bottom:4px;
 }
-.auth-tabs{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:4px;
-  background:var(--bg);
-  border:1px solid var(--line);
-  padding:3px;
-  border-radius:9px;
-  margin-top:14px;
-}
-.auth-tab{
-  border:0;
-  background:transparent;
-  color:var(--mut);
-  font-weight:700;
-  font-size:.84rem;
-  padding:7px 8px;
-  border-radius:7px;
-  cursor:pointer;
-  transition:all .18s ease;
-}
-.auth-tab.active{
-  background:var(--card);
-  color:var(--ink);
-  box-shadow:0 1px 4px rgba(15,23,42,.08);
-}
 .auth-panel{
   animation:authTabSwap .24s ease both;
   margin-top:8px;
@@ -671,9 +645,7 @@ import {
   getAuth,
   onAuthStateChanged,
   signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
   sendPasswordResetEmail,
-  updateProfile,
   signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
@@ -694,6 +666,9 @@ const firebaseConfig = {
   measurementId: "G-1XB1FLFDMC"
 };
 
+// Sadece bu e-posta adresine sahip hesap verilerde değişiklik yapabilir.
+const YETKILI_EMAIL = "emekkentsitesicblok@gmail.com";
+
 const app = initializeApp(firebaseConfig);
 const authService = getAuth(app);
 const db = getFirestore(app);
@@ -711,8 +686,19 @@ let siyahTema=localStorage.getItem('emekkent_tema')==='siyah';
 if(siyahTema)document.body.classList.add('siyah-tema');
 
 let auth=false,authBusy=false,activeUser=null,authMode='login',showPw=false,resetSent=false,authMsg='',authErr=false;
-let formDraft={email:'',pw:'',regAd:'',regEmail:'',regPw:'',regRol:'Yönetici Yardımcısı',fpEmail:''};
+let formDraft={email:'',pw:'',fpEmail:''};
 let unsubFirestore=null,isRemoteSync=false;
+
+const canEdit=()=>Boolean(
+  activeUser &&
+  activeUser.email &&
+  activeUser.email.trim().toLocaleLowerCase('tr') === YETKILI_EMAIL.trim().toLocaleLowerCase('tr')
+);
+
+const denyEdit=()=>{
+  toast('Bu hesapta yalnızca görüntüleme yetkisi var; değişiklik yapılamaz.');
+  return false;
+};
 
 const EYE_OPEN=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>`;
 const EYE_CLOSED=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.77 21.77 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 5c7 0 11 7 11 7a21.85 21.85 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
@@ -1605,7 +1591,7 @@ let S;
 try{S=normalizeState(JSON.parse(localStorage.getItem(K)))}catch(e){S=seed()}
 
 async function syncToFirestore(stateObj){
- if(isRemoteSync||!authService.currentUser)return;
+ if(isRemoteSync||!authService.currentUser||!canEdit())return;
  try{
   await setDoc(siteDocRef,{
    ...stateObj,
@@ -1619,8 +1605,10 @@ async function syncToFirestore(stateObj){
 }
 
 const save=()=>{
+ if(!canEdit())return denyEdit();
  try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
  syncToFirestore(S);
+ return true;
 };
 
 async function initFirestoreForUser(){
@@ -1628,7 +1616,7 @@ async function initFirestoreForUser(){
  if(!authService.currentUser)return;
  try{
   const snap=await getDoc(siteDocRef);
-  if(!snap.exists()){
+  if(!snap.exists()&&canEdit()){
    await setDoc(siteDocRef,{
     ...S,
     createdAt:new Date().toISOString(),
@@ -1645,7 +1633,7 @@ async function initFirestoreForUser(){
   if(!snap.exists())return;
   isRemoteSync=true;
   S=normalizeState(snap.data());
-  try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+  if(canEdit()){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
   render();
   isRemoteSync=false;
  },err=>{
@@ -1653,7 +1641,7 @@ async function initFirestoreForUser(){
  });
 }
 
-let navOpen=false,F={},ask=false,draft='',pre='',tt,alici='tum',lim={g:40,h:40};
+let navOpen=false,F={},draft='',pre='',tt,alici='tum',lim={g:40,h:40};
 let modalButce=null;
 let smsSecili=[],smsFiltre='tum',smsModal=false,smsMetin='';
 let bilancoDonem={bas:'Ocak',bit:'Aralık'};
@@ -1698,8 +1686,6 @@ const lines=id=>$(id).value.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>
 function trAuthError(err){
   const code=err?.code||'';
   if(code==='auth/invalid-credential'||code==='auth/user-not-found'||code==='auth/wrong-password')return'E-posta veya şifre hatalı.';
-  if(code==='auth/email-already-in-use')return'Bu e-posta adresi zaten kayıtlı.';
-  if(code==='auth/weak-password')return'Şifre en az 6 karakter olmalıdır.';
   if(code==='auth/invalid-email')return'Geçerli bir e-posta adresi girin.';
   if(code==='auth/too-many-requests')return'Çok fazla deneme yapıldı. Lütfen biraz bekleyin.';
   return err?.message||'İşlem sırasında bir hata oluştu.';
@@ -1869,14 +1855,9 @@ function renderAuthScreen(temaEtiket){
    <div class="auth-org">Emekkent Sitesi · C Blok</div>
    <h1>Yönetim Paneli</h1>
 
-   <div class="auth-tabs" role="tablist">
-    <button type="button" class="auth-tab ${authMode==='login'?'active':''}" data-a="auth_tab" data-v="login">Giriş Yap</button>
-    <button type="button" class="auth-tab ${authMode==='register'?'active':''}" data-a="auth_tab" data-v="register">Kayıt Ol</button>
-   </div>
-
    ${authMsg?`<div class="auth-alert" style="${alertStyle}">${E(authMsg)}</div>`:''}
 
-   ${authMode==='login'?`<div class="auth-panel" key="login">
+   ${authMode!=='forgot'?`<div class="auth-panel" key="login">
     <label for="l_email">E-posta</label>
     <input id="l_email" data-af="email" type="email" autocomplete="email" placeholder="ornek@emekkent.com" value="${E(formDraft.email)}">
 
@@ -1894,32 +1875,7 @@ function renderAuthScreen(temaEtiket){
     <div class="row" style="margin-top:14px">
      <button type="button" class="btn" style="flex:1" data-a="giris" ${authBusy?'disabled':''}>${authBusy?'Giriş yapılıyor…':'Giriş Yap'}</button>
     </div>
-   </div>`:''}
-
-   ${authMode==='register'?`<div class="auth-panel" key="register">
-    <label for="r_ad">Ad Soyad</label>
-    <input id="r_ad" data-af="regAd" type="text" placeholder="Adınız ve soyadınız" value="${E(formDraft.regAd)}">
-
-    <label for="r_rol">Görev / Üyelik Türü</label>
-    <select id="r_rol" data-af="regRol">
-     ${opt(['Yönetici Yardımcısı','Yönetici','Denetleme Kurulu Üyesi','Site Sakini'],formDraft.regRol)}
-    </select>
-
-    <label for="r_email">E-posta</label>
-    <input id="r_email" data-af="regEmail" type="email" placeholder="ornek@emekkent.com" value="${E(formDraft.regEmail)}">
-
-    <label for="r_pw">Şifre</label>
-    <div class="pw-wrap">
-     <input id="r_pw" data-af="regPw" type="${pwType}" placeholder="En az 6 karakter" value="${E(formDraft.regPw)}">
-     <button type="button" class="pw-eye" data-a="toggle_pw" title="${showPw?'Şifreyi Gizle':'Şifreyi Göster'}" aria-label="${showPw?'Şifreyi Gizle':'Şifreyi Göster'}">${eyeIcon}</button>
-    </div>
-
-    <div class="row" style="margin-top:16px">
-     <button type="button" class="btn okbtn" style="flex:1" data-a="kayit_ol" ${authBusy?'disabled':''}>${authBusy?'Kaydediliyor…':'Kayıt Ol'}</button>
-    </div>
-   </div>`:''}
-
-   ${authMode==='forgot'?`<div class="auth-panel" key="forgot">
+   </div>`:`<div class="auth-panel" key="forgot">
     <p class="muted" style="margin:6px 0 10px;font-size:.83rem">Kayıtlı e-posta adresinize şifre sıfırlama bağlantısı gönderilir.</p>
     <label for="f_email" style="margin-top:4px">E-posta</label>
     <input id="f_email" data-af="fpEmail" type="email" placeholder="ornek@emekkent.com" value="${E(formDraft.fpEmail)}">
@@ -1932,7 +1888,7 @@ function renderAuthScreen(temaEtiket){
      <span></span>
      <button type="button" class="auth-link-btn" data-a="auth_tab" data-v="login">Giriş ekranına dön</button>
     </div>
-   </div>`:''}
+   </div>`}
   </div>
  </div>`;
 }
@@ -2171,7 +2127,6 @@ yonetim:()=>`<section class="card"><h2>Yönetim ve Kurul Bilgileri</h2>${exportB
 const page=()=>{const h=location.hash.slice(1);return P[h]?h:'genel'};
 const pageTitle=cur=>({genel:'Ana Sayfa',gelirler:'Gelirler',giderler:'Giderler',isletme:'İşletme Defteri',borc:'Daire Borçlandırma',bilanco:'Üye Bilançoları',butce:'Bütçe İşlemleri',kisiler:'Kişi Rehberi',meskenler:'Mesken Tanımlama',sms:'Toplu SMS İşlemleri',duyuru:'Toplu Duyuru & WhatsApp',gecmis:'Duyuru Geçmişi',ariza:'Arıza & Talep Takibi',yonetim:'Yönetim & Kurul'})[cur]||'Ana Sayfa';
 function renderSide(cur){
- const foot=ask?`<div style="padding:8px 10px;font-size:.84rem">Tüm değişiklikler sıfırlanacak. Emin misiniz?<div class="row"><button class="btn sm" data-a="sifirla" style="background:#e11d48">Evet, Sıfırla</button><button class="btn alt sm" data-a="vaz" style="color:#1e293b">Vazgeç</button></div></div>`:`<button class="side-act" data-a="sor">♻️ Verileri Sıfırla</button>`;
  return`<aside class="side" aria-label="Yan Menü">
   <div class="brand"><b>Emekkent — C Blok</b><small>Bina Görevlisi Paneli · ${S.butceYil}</small></div>
   <a class="nv-home ${cur==='genel'?'cur':''}" href="#genel">🏠 Ana Sayfa</a>
@@ -2179,7 +2134,7 @@ function renderSide(cur){
    <button type="button" class="grp-btn" data-a="grp" data-v="${g.id}"><span>${g.title}</span><span class="chev">▸</span></button>
    <div class="grp-list">${g.items.map(([id,lbl])=>`<a class="nv ${cur===id?'cur':''}" href="#${id}">${lbl}</a>`).join('')}</div>
   </div>`}).join('')}
-  <div class="side-foot">${foot}<button class="side-act" data-a="cikis">🚪 Çıkış Yap</button></div>
+  <div class="side-foot"><button class="side-act" data-a="cikis">🚪 Çıkış Yap</button></div>
  </aside>`;
 }
 function render(){
@@ -2190,7 +2145,8 @@ function render(){
   return;
  }
  const cur=page();
- const karsilamaAd=activeUser?.displayName||activeUser?.ad||activeUser?.email||'Yönetici';
+ const karsilamaAd=activeUser?.displayName||activeUser?.email||'Yönetici';
+ const yetkiRozet=canEdit()?'':' · Salt Okunur';
  app.innerHTML=`<div class="${navOpen?'open':''}">
   <div class="scrim" data-a="menu"></div>
   ${renderSide(cur)}
@@ -2198,7 +2154,7 @@ function render(){
    <header class="site-header">
     <div class="header-sol">
      <button type="button" class="btn alt sm menu-btn" data-a="menu">${navOpen?'✕ Kapat':'☰ Menü'}</button>
-     <span class="hosgeldiniz-metni">👋 Hoş geldiniz, ${E(karsilamaAd)}</span>
+     <span class="hosgeldiniz-metni">👋 Hoş geldiniz, ${E(karsilamaAd)}${yetkiRozet}</span>
      <span class="header-sayfa-adi">${pageTitle(cur)}</span>
     </div>
     <div class="header-sag">
@@ -2231,7 +2187,7 @@ onAuthStateChanged(authService,async u=>{
 
 addEventListener('hashchange',()=>{navOpen=false;scrollTo(0,0);render()});
 document.addEventListener('click',async e=>{
- const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||(b.tagName==='INPUT'&&b.type!=='checkbox'))return;const a=b.dataset.a,v=b.dataset.v,ok=m=>{save();render();toast(m)};
+ const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||(b.tagName==='INPUT'&&b.type!=='checkbox'))return;const a=b.dataset.a,v=b.dataset.v,ok=m=>{if(!save())return;render();toast(m)};
  if(a==='tema'){siyahTema=!siyahTema;document.body.classList.toggle('siyah-tema',siyahTema);localStorage.setItem('emekkent_tema',siyahTema?'siyah':'acik');render();return}
  if(a==='excel'){const d=getExportData(v);exportRows(d.rows,d.name,d.sheet);return}
  if(a==='pdf'){window.print();return}
@@ -2247,24 +2203,6 @@ document.addEventListener('click',async e=>{
    const cred=await signInWithEmailAndPassword(authService,em,pw);
    auth=true;activeUser=cred.user;authBusy=false;
    render();toast('Hoş geldiniz, '+(cred.user.displayName||cred.user.email));
-  }catch(err){
-   authBusy=false;authMsg=trAuthError(err);authErr=true;render();
-  }
-  return;
- }
- if(a==='kayit_ol'){
-  const ad=(formDraft.regAd||val('#r_ad')).trim();
-  const em=(formDraft.regEmail||val('#r_email')).trim().toLocaleLowerCase('tr');
-  const pw=formDraft.regPw||$('#r_pw')?.value||'';
-  if(!ad||!em||!pw){authMsg='Ad soyad, e-posta ve şifre zorunludur.';authErr=true;render();return;}
-  if(pw.length<6){authMsg='Şifre en az 6 karakter olmalıdır.';authErr=true;render();return;}
-  authBusy=true;authMsg='';authErr=false;render();
-  try{
-   const cred=await createUserWithEmailAndPassword(authService,em,pw);
-   await updateProfile(cred.user,{displayName:ad});
-   auth=true;activeUser=cred.user;authBusy=false;
-   formDraft={email:em,pw:'',regAd:'',regEmail:'',regPw:'',regRol:'Yönetici Yardımcısı',fpEmail:''};
-   render();toast('Hesabınız oluşturuldu, hoş geldiniz!');
   }catch(err){
    authBusy=false;authMsg=trAuthError(err);authErr=true;render();
   }
@@ -2293,15 +2231,14 @@ document.addEventListener('click',async e=>{
  }
  if(a==='menu'){navOpen=!navOpen;render();return}
  if(a==='grp'){openGrp[v]=!openGrp[v];render();return}
- if(a==='sor'){ask=true;render();return}if(a==='vaz'){ask=false;render();return}
- if(a==='sifirla'){S=seed();ask=false;modalButce=null;smsSecili=[];ok('Veriler sıfırlandı ve Firestore eşitlendi.');return}
 
- if(a==='bmodal_yeni'){modalButce={mode:'yeni',id:null,hesap:'',kalemler:[{tur:'',tutar:''}]};render();return}
- if(a==='bmodal_duzenle'){const x=S.butce.find(i=>i.id==v);if(!x)return;modalButce={mode:'duzenle',id:x.id,hesap:x.ad,kalemler:(Array.isArray(x.kalemler)&&x.kalemler.length?x.kalemler:[{tur:'İşletme Projesi',tutar:x.b}]).map(k=>({tur:k.tur,tutar:k.tutar}))};render();return}
+ if(a==='bmodal_yeni'){if(!canEdit())return denyEdit();modalButce={mode:'yeni',id:null,hesap:'',kalemler:[{tur:'',tutar:''}]};render();return}
+ if(a==='bmodal_duzenle'){if(!canEdit())return denyEdit();const x=S.butce.find(i=>i.id==v);if(!x)return;modalButce={mode:'duzenle',id:x.id,hesap:x.ad,kalemler:(Array.isArray(x.kalemler)&&x.kalemler.length?x.kalemler:[{tur:'İşletme Projesi',tutar:x.b}]).map(k=>({tur:k.tur,tutar:k.tutar}))};render();return}
  if(a==='bmodal_kapat'){modalButce=null;render();return}
- if(a==='bmodal_satir_ekle'){if(!modalButce)return;modalButce.kalemler.push({tur:'',tutar:''});render();return}
- if(a==='bmodal_satir_sil'){if(!modalButce)return;const idx=+b.dataset.idx;modalButce.kalemler.splice(idx,1);if(!modalButce.kalemler.length)modalButce.kalemler.push({tur:'',tutar:''});render();return}
+ if(a==='bmodal_satir_ekle'){if(!canEdit())return denyEdit();if(!modalButce)return;modalButce.kalemler.push({tur:'',tutar:''});render();return}
+ if(a==='bmodal_satir_sil'){if(!canEdit())return denyEdit();if(!modalButce)return;const idx=+b.dataset.idx;modalButce.kalemler.splice(idx,1);if(!modalButce.kalemler.length)modalButce.kalemler.push({tur:'',tutar:''});render();return}
  if(a==='bmodal_kaydet'){
+  if(!canEdit())return denyEdit();
   if(!modalButce)return;
   const hesap=val('#mb_hesap')||modalButce.hesap;
   if(!hesap)return toast('Lütfen Bütçe Hesabı (Gider Türü) seçin.');
@@ -2320,14 +2257,15 @@ document.addEventListener('click',async e=>{
   }
   return;
  }
- if(a==='bsil'){S.butce=S.butce.filter(x=>x.id!=v);ok('Bütçe kalemi silindi.');return}
+ if(a==='bsil'){if(!canEdit())return denyEdit();S.butce=S.butce.filter(x=>x.id!=v);ok('Bütçe kalemi silindi.');return}
 
  if(a==='sms_tek'){const id=+v;if(b.checked){if(!smsSecili.includes(id))smsSecili.push(id)}else smsSecili=smsSecili.filter(x=>x!==id);render();return}
  if(a==='sms_hepsi'){const list=S.kisi.filter(k=>smsFiltre==='tum'||(smsFiltre==='o'?k.oturan:smsFiltre==='m'?k.malik:!k.daire));if(b.checked){smsSecili=[...new Set([...smsSecili,...list.map(k=>k.id)])]}else{const ids=list.map(k=>k.id);smsSecili=smsSecili.filter(id=>!ids.includes(id))}render();return}
  if(a==='sms_bakiye_bak'){toast('Kalan SMS Bakiyeniz: '+S.smsBakiye+' adet');return}
- if(a==='sms_modal_ac'){if(!smsSecili.length)return toast('Lütfen en az bir kişi seçin.');smsModal=true;render();return}
+ if(a==='sms_modal_ac'){if(!canEdit())return denyEdit();if(!smsSecili.length)return toast('Lütfen en az bir kişi seçin.');smsModal=true;render();return}
  if(a==='sms_modal_kapat'){smsMetin=$('#sms_msg')?.value??smsMetin;smsModal=false;render();return}
  if(a==='sms_gonder_onay'){
+  if(!canEdit())return denyEdit();
   const msg=($('#sms_msg')?.value||'').trim();
   if(!msg)return toast('SMS metni boş olamaz.');
   const adet=smsSecili.length;
@@ -2341,25 +2279,25 @@ document.addEventListener('click',async e=>{
 
  if(a==='bdonem_listele'){toast('Dönem listelendi: '+bilancoDonem.bas+' – '+bilancoDonem.bit);render();return}
 
- if(a==='gelir'){const t=+val('#i4'),m=mid($('#i1').value);if(!t||!m)return toast('Daire ve tutarı girin.');const ac=val('#i5');let tur=$('#i3').value;if(tur==='Otomatik')tur=String(m.kat)==='0'?'İşyeri Kirası':/ek |ek$|ekstra|özel/i.test(ac)?'Ek Ödeme':'Aidat Ödemesi';m.odeme+=t;S.gelir.push({id:nid(S.gelir),mid:m.id,kisi:dx(m),d:val('#i2')||today(),tur,t,a:ac});ok('Gelir kaydedildi.');return}
+ if(a==='gelir'){if(!canEdit())return denyEdit();const t=+val('#i4'),m=mid($('#i1').value);if(!t||!m)return toast('Daire ve tutarı girin.');const ac=val('#i5');let tur=$('#i3').value;if(tur==='Otomatik')tur=String(m.kat)==='0'?'İşyeri Kirası':/ek |ek$|ekstra|özel/i.test(ac)?'Ek Ödeme':'Aidat Ödemesi';m.odeme+=t;S.gelir.push({id:nid(S.gelir),mid:m.id,kisi:dx(m),d:val('#i2')||today(),tur,t,a:ac});ok('Gelir kaydedildi.');return}
  if(a==='more'){lim[v]+=100;render();return}
- if(a==='gsil'){const g=S.gelir.find(x=>x.id==v),m=S.mesken.find(x=>x.id===g?.mid);if(m)m.odeme-=g.t;S.gelir=S.gelir.filter(x=>x.id!=v);save();render();return}
- if(a==='gider'){const t=+val('#h3');if(!t)return toast('Tutarı girin.');S.gider.push({id:nid(S.gider),d:val('#h1')||today(),tur:$('#h2').value,t,a:val('#h4')});ok('Harcama kaydedildi.');return}
- if(a==='hsil'){S.gider=S.gider.filter(x=>x.id!=v);save();render();return}
- if(a==='hepsi'){S.mesken.forEach(m=>m.borcEk+=S.aidat);ok('Tüm dairelere borç eklendi.');return}
- if(a==='bek'||a==='ode'){const m=S.mesken.find(x=>x.id==v),t=+val('#m'+v);if(!t)return toast('Tutarı girin.');if(a==='bek')m.borcEk+=t;else{m.odeme+=t;S.gelir.push({id:nid(S.gelir),kisi:dx(m),mid:m.id,d:today(),tur:'Aidat Ödemesi',t,a:'Borçlandırma ekranından'})}ok(a==='bek'?'Borç eklendi.':'Ödeme işlendi.');return}
- if(a==='kekle'){const ad=val('#k1');if(!ad)return toast('Ad girin.');S.kisi.push({id:nid(S.kisi),ad,soyad:val('#k2'),daire:val('#k3'),tel:val('#k4'),mail:val('#k5'),oturan:$('#k6').checked,malik:$('#k7').checked});ok('Kişi eklendi.');return}
- if(a==='ktoplu'){const L=lines('#kt');if(!L.length)return;let n=nid(S.kisi);const yes=s=>/^(e|evet|x|1)$/i.test(s||'');L.forEach(p=>S.kisi.push({id:n++,ad:p[0]||'',soyad:p[1]||'',daire:p[2]||'',oturan:yes(p[3]),malik:yes(p[4]),mail:p[5]||'',tel:p[6]||''}));ok(L.length+' kişi aktarıldı.');return}
- if(a==='ksil'){S.kisi=S.kisi.filter(x=>x.id!=v);save();render();return}
- if(a==='mekle'){const no=+val('#x1');if(!no)return toast('Daire no girin.');S.mesken.push({id:nid(S.mesken),no,kat:val('#x2')||'0',durum:'Normal Daire',oturan:val('#x3'),sahip:val('#x4'),tel:val('#x5'),mail:'',borcEk:0,odeme:0});ok('Mesken eklendi.');return}
- if(a==='mtoplu'){const L=lines('#mt');if(!L.length)return;let n=nid(S.mesken);L.forEach(p=>S.mesken.push({id:n++,no:+p[0]||0,kat:p[1]||'0',durum:p[2]||'Normal Daire',oturan:p[3]||'',sahip:p[4]||'',tel:p[5]||'',mail:'',borcEk:0,odeme:0}));ok(L.length+' mesken aktarıldı.');return}
- if(a==='msil'){S.mesken=S.mesken.filter(x=>x.id!=v);save();render();return}
+ if(a==='gsil'){if(!canEdit())return denyEdit();const g=S.gelir.find(x=>x.id==v),m=S.mesken.find(x=>x.id===g?.mid);if(m)m.odeme-=g.t;S.gelir=S.gelir.filter(x=>x.id!=v);if(!save())return;render();return}
+ if(a==='gider'){if(!canEdit())return denyEdit();const t=+val('#h3');if(!t)return toast('Tutarı girin.');S.gider.push({id:nid(S.gider),d:val('#h1')||today(),tur:$('#h2').value,t,a:val('#h4')});ok('Harcama kaydedildi.');return}
+ if(a==='hsil'){if(!canEdit())return denyEdit();S.gider=S.gider.filter(x=>x.id!=v);if(!save())return;render();return}
+ if(a==='hepsi'){if(!canEdit())return denyEdit();S.mesken.forEach(m=>m.borcEk+=S.aidat);ok('Tüm dairelere borç eklendi.');return}
+ if(a==='bek'||a==='ode'){if(!canEdit())return denyEdit();const m=S.mesken.find(x=>x.id==v),t=+val('#m'+v);if(!t)return toast('Tutarı girin.');if(a==='bek')m.borcEk+=t;else{m.odeme+=t;S.gelir.push({id:nid(S.gelir),kisi:dx(m),mid:m.id,d:today(),tur:'Aidat Ödemesi',t,a:'Borçlandırma ekranından'})}ok(a==='bek'?'Borç eklendi.':'Ödeme işlendi.');return}
+ if(a==='kekle'){if(!canEdit())return denyEdit();const ad=val('#k1');if(!ad)return toast('Ad girin.');S.kisi.push({id:nid(S.kisi),ad,soyad:val('#k2'),daire:val('#k3'),tel:val('#k4'),mail:val('#k5'),oturan:$('#k6').checked,malik:$('#k7').checked});ok('Kişi eklendi.');return}
+ if(a==='ktoplu'){if(!canEdit())return denyEdit();const L=lines('#kt');if(!L.length)return;let n=nid(S.kisi);const yes=s=>/^(e|evet|x|1)$/i.test(s||'');L.forEach(p=>S.kisi.push({id:n++,ad:p[0]||'',soyad:p[1]||'',daire:p[2]||'',oturan:yes(p[3]),malik:yes(p[4]),mail:p[5]||'',tel:p[6]||''}));ok(L.length+' kişi aktarıldı.');return}
+ if(a==='ksil'){if(!canEdit())return denyEdit();S.kisi=S.kisi.filter(x=>x.id!=v);if(!save())return;render();return}
+ if(a==='mekle'){if(!canEdit())return denyEdit();const no=+val('#x1');if(!no)return toast('Daire no girin.');S.mesken.push({id:nid(S.mesken),no,kat:val('#x2')||'0',durum:'Normal Daire',oturan:val('#x3'),sahip:val('#x4'),tel:val('#x5'),mail:'',borcEk:0,odeme:0});ok('Mesken eklendi.');return}
+ if(a==='mtoplu'){if(!canEdit())return denyEdit();const L=lines('#mt');if(!L.length)return;let n=nid(S.mesken);L.forEach(p=>S.mesken.push({id:n++,no:+p[0]||0,kat:p[1]||'0',durum:p[2]||'Normal Daire',oturan:p[3]||'',sahip:p[4]||'',tel:p[5]||'',mail:'',borcEk:0,odeme:0}));ok(L.length+' mesken aktarıldı.');return}
+ if(a==='msil'){if(!canEdit())return denyEdit();S.mesken=S.mesken.filter(x=>x.id!=v);if(!save())return;render();return}
  if(a==='ai'){draft=val('#raw');if(!draft)return toast('Önce bir not yazın.');pre=polish(draft,v);render();return}
- if(a==='wasave'||a==='kaydet'){const m=$('#edit')?.value||pre;if(m){S.duy.push({id:nid(S.duy),d:today(),m});save();pre='';draft='';if(a==='kaydet'){render();toast('Geçmişe kaydedildi.')}else setTimeout(render,300)}return}
- if(a==='dsil'){S.duy=S.duy.filter(x=>x.id!=v);save();render();return}
- if(a==='rekle'){const k=val('#r2'),m=mid($('#r1').value);if(!k||!m)return toast('Daire ve konu girin.');S.ariza.push({id:nid(S.ariza),mid:m.id,daire:dx(m),k,a:val('#r3'),d:today(),s:'Beklemede'});ok('Kayıt eklendi.');return}
- if(a==='rsil'){S.ariza=S.ariza.filter(x=>x.id!=v);save();render();return}
- if(a==='aidat'){S.aidat=+val('#aid')||S.aidat;ok('Aidat tutarı kaydedildi.');return}
+ if(a==='wasave'||a==='kaydet'){if(!canEdit())return denyEdit();const m=$('#edit')?.value||pre;if(m){S.duy.push({id:nid(S.duy),d:today(),m});if(!save())return;pre='';draft='';if(a==='kaydet'){render();toast('Geçmişe kaydedildi.')}else setTimeout(render,300)}return}
+ if(a==='dsil'){if(!canEdit())return denyEdit();S.duy=S.duy.filter(x=>x.id!=v);if(!save())return;render();return}
+ if(a==='rekle'){if(!canEdit())return denyEdit();const k=val('#r2'),m=mid($('#r1').value);if(!k||!m)return toast('Daire ve konu girin.');S.ariza.push({id:nid(S.ariza),mid:m.id,daire:dx(m),k,a:val('#r3'),d:today(),s:'Beklemede'});ok('Kayıt eklendi.');return}
+ if(a==='rsil'){if(!canEdit())return denyEdit();S.ariza=S.ariza.filter(x=>x.id!=v);if(!save())return;render();return}
+ if(a==='aidat'){if(!canEdit())return denyEdit();S.aidat=+val('#aid')||S.aidat;ok('Aidat tutarı kaydedildi.');return}
 });
 
 document.addEventListener('input',e=>{
@@ -2370,7 +2308,7 @@ document.addEventListener('input',e=>{
 
 document.addEventListener('change',e=>{const t=e.target,a=t.dataset.a,v=t.dataset.v;
  if(t.dataset.af){formDraft[t.dataset.af]=t.value}
- if(a==='byil'){S.butceYil=+t.value||2026;save();render();toast('Bütçe yılı '+S.butceYil+' olarak güncellendi.');return}
+ if(a==='byil'){if(!canEdit()){t.value=S.butceYil;return denyEdit();}S.butceYil=+t.value||2026;save();render();toast('Bütçe yılı '+S.butceYil+' olarak güncellendi.');return}
  if(a==='bmodal_hesap'&&modalButce){modalButce.hesap=t.value;return}
  if(a==='bmodal_ktur'&&modalButce){modalButce.kalemler[+t.dataset.idx].tur=t.value;render();return}
  if(a==='sms_filtre'){smsFiltre=t.value;render();return}
@@ -2378,12 +2316,11 @@ document.addEventListener('change',e=>{const t=e.target,a=t.dataset.a,v=t.datase
  if(a==='bdonem_bit'){bilancoDonem.bit=t.value;return}
  if(a==='flt'){F[v]=t.value;render();return}
  if(a==='alici'){alici=t.value;render();return}
- if(a==='durum'){S.ariza.find(x=>x.id==v).s=t.value;save();render();return}
- if(a==='mf'){const[id,f]=v.split(':');S.mesken.find(x=>x.id==id)[f]=t.value;save()}
+ if(a==='durum'){if(!canEdit()){const item=S.ariza.find(x=>x.id==v);if(item)t.value=item.s;return denyEdit();}S.ariza.find(x=>x.id==v).s=t.value;save();render();return}
+ if(a==='mf'){if(!canEdit()){const[id,f]=v.split(':');const item=S.mesken.find(x=>x.id==id);if(item)t.value=item[f];return denyEdit();}const[id,f]=v.split(':');S.mesken.find(x=>x.id==id)[f]=t.value;save()}
 });
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&['l_email','l_pw'].includes(e.target.id))$('[data-a=giris]')?.click();
- if(e.key==='Enter'&&['r_ad','r_email','r_pw'].includes(e.target.id))$('[data-a=kayit_ol]')?.click();
  if(e.key==='Enter'&&e.target.id==='f_email')$('[data-a=sifre_talep]')?.click();
 });
 render();
